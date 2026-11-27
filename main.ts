@@ -82,7 +82,7 @@ function split(total: number, k: number, seed: number): number[] {
   for (let j = 0; j < k - 1; j++) {
     const share = w[(seed + j) % w.length];
     let a = Math.round((total * share) / 1000) * 1000;
-    a = Math.max(20000, Math.min(a, total - acc - 20000 * (k - 1 - j)));
+    a = Math.max(50000, Math.min(a, total - acc - 50000 * (k - 1 - j)));
     out.push(a);
     acc += a;
   }
@@ -213,7 +213,10 @@ footer.src li{margin:3px 0 3px 16px}
  .catgrid,.bench,.split,.monthstrip{grid-template-columns:1fr 1fr}
  form.add{grid-template-columns:1fr 1fr}
  header.mast h1{font-size:21px}
- .stat .num{font-size:24px}
+ .stat .num{font-size:20px;overflow-wrap:break-word}
+ .gauge svg{width:120px;height:69px}
+ .gauge .gv{font-size:22px}
+ .health .card{padding:12px}
  nav.main .wrap{overflow-x:auto}
  nav.main a{white-space:nowrap}
 }
@@ -413,7 +416,7 @@ function monthPage(m: number): string {
       <div class="card stat"><div class="lbl">Pemasukan</div><div class="num">${fmt(INCOME)}</div></div>
       <div class="card stat"><div class="lbl">Belanja</div><div class="num">${fmt(spent)}</div><div class="sub2">${pct(spent / INCOME)} pemasukan</div></div>
       <div class="card stat"><div class="lbl">Disimpan</div><div class="num">${fmt(saved)}</div><div class="sub2">transfer ${fmt(catMonth(SAVINGS_C, m))} + sisa ${fmt(INCOME - spent)}</div></div>
-      <div class="card gauge">${gauge(rate)}</div>
+      <div class="card gauge"><div class="lbl" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700">Tingkat tabungan</div>${gauge(rate)}</div>
     </div>${note}
     <h2>Per kategori</h2>
     <div class="card"><table><thead><tr><th>Kategori</th><th class="num">Anggaran</th><th class="num">Realisasi</th><th class="num">Selisih</th><th class="num">% Pemasukan</th></tr></thead><tbody>${bars}</tbody>
