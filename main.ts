@@ -393,6 +393,21 @@ function indexPage(): string {
 }
 
 // ---- Month pages ----
+function monthChart(m: number): string {
+  const W = 1060, rowH = 34, padL = 190, maxV = 4500000;
+  const H = 10 * rowH + 26;
+  const x = (v: number) => padL + (v / maxV) * (W - padL - 90);
+  const rows = CATS.map((c, i) => {
+    const act = catMonth(i, m);
+    const yB = 14 + i * rowH, yA = yB + 13;
+    return `<text x="${padL - 8}" y="${yB + 10}" font-size="12" text-anchor="end" fill="#1c2b21">${c.name}</text>
+    <rect x="${padL}" y="${yB}" width="${(x(c.budget) - padL).toFixed(1)}" height="9" rx="3" fill="#cbd5cb"><title>Anggaran ${c.name}: ${fmt(c.budget)}</title></rect>
+    <rect x="${padL}" y="${yA}" width="${(x(act) - padL).toFixed(1)}" height="9" rx="3" fill="${act > c.budget ? "#c0392b" : "#2f6f4f"}"><title>Realisasi ${c.name}: ${fmt(act)}</title></rect>
+    <text x="${(x(Math.max(act, c.budget)) + 6).toFixed(1)}" y="${yA + 9}" font-size="11" fill="#5a6b60">${fmt(act)}</text>`;
+  }).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik anggaran vs realisasi per kategori, ${MONTHS[m]} 2026">${rows}<text x="${padL}" y="${H - 2}" font-size="11" fill="#5a6b60">Bar atas abu-abu = anggaran · bar bawah = realisasi (merah = di atas anggaran)</text></svg>`;
+}
+
 function monthPage(m: number): string {
   const spent = MONTH_TOTALS[m];
   const saved = INCOME - (spent - catMonth(SAVINGS_C, m));
@@ -419,7 +434,8 @@ function monthPage(m: number): string {
       <div class="card gauge"><div class="lbl" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700">Tingkat tabungan</div>${gauge(rate)}</div>
     </div>${note}
     <h2>Per kategori</h2>
-    <div class="card"><table><thead><tr><th>Kategori</th><th class="num">Anggaran</th><th class="num">Realisasi</th><th class="num">Selisih</th><th class="num">% Pemasukan</th></tr></thead><tbody>${bars}</tbody>
+    <div class="card">${monthChart(m)}</div>
+    <div class="card" style="margin-top:12px"><table><thead><tr><th>Kategori</th><th class="num">Anggaran</th><th class="num">Realisasi</th><th class="num">Selisih</th><th class="num">% Pemasukan</th></tr></thead><tbody>${bars}</tbody>
     <tfoot><tr><td><b>Total</b></td><td class="num"><b>${fmt(BUDGET_TOTAL)}</b></td><td class="num"><b>${fmt(spent)}</b></td><td class="num"><b>${fmt(spent - BUDGET_TOTAL)}</b></td><td class="num"><b>${pct(spent / INCOME)}</b></td></tr></tfoot></table></div>
     <h2>Semua transaksi — ${txns.length} transaksi</h2>
     <div class="card"><table><thead><tr><th>Tanggal</th><th>Tempat</th><th>Kategori</th><th>Pembayar</th><th class="num">Jumlah</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -480,10 +496,10 @@ function comparePage(): string {
     <tr><td>Makanan — porsi belanja/pengeluaran</td><td class="num">${pct(foodShare)} dari pemasukan</td><td class="num">12,9% dari belanja</td><td class="num">50,1% dari pengeluaran</td><td>Di antara keduanya — posisi menengah yang sehat.</td></tr>
     <tr><td>Perumahan</td><td class="num">${pct(houseShare)} dari pemasukan</td><td class="num">33,4% dari belanja</td><td class="num">—</td><td>Sewa relatif ringan vs AS; sewa ${fmt(Math.round(catAvg(0)))} untuk rumah cluster Jakarta.</td></tr>
     <tr><td>Transportasi</td><td class="num">${pct(transpShare)} dari pemasukan</td><td class="num">17,0% dari belanja</td><td class="num">—</td><td>Di bawah AS — KRL + TransJakarta menekan biaya.</td></tr>
-    <tr><td>Total belanja rumah tangga/bulan</td><td class="num">${fmt(Math.round(TOTAL_10MO / 10))}</td><td class="num">≈ $6.545 (Rp≈104 jt*)</td><td class="num">${fmt(bpsHousehold)} (×4 orang)</td><td>≈ 1,8× rata-rata rumah tangga Indonesia — sesuai penghasilan 2,1× UMP.</td></tr>
+    <tr><td>Total belanja rumah tangga/bulan</td><td class="num">${fmt(Math.round(TOTAL_10MO / 10))}</td><td class="num">≈ $6.545/bulan</td><td class="num">${fmt(bpsHousehold)} (×4 orang)</td><td>≈ 1,8× rata-rata rumah tangga Indonesia — sesuai penghasilan 2,1× UMP.</td></tr>
     <tr><td>Tabungan</td><td class="num">${pct(AVG_SAVE_RATE)} pemasukan</td><td class="num">—</td><td class="num">—</td><td>Di bawah target 20% aturan 50/30/20.</td></tr>
     </tbody></table>
-    <p class="mut" style="margin-top:8px">*Konversi dolar hanya ilustrasi kurs Rp16.000 — bukan angka BLS. Persentase BLS memakai penyebut belanja, sedangkan persentase rumah tangga memakai penyebut pemasukan; keduanya ditampilkan apa adanya, tidak disamakan.</p></div>
+    <p class="mut" style="margin-top:8px">Angka AS dalam dolar, tidak dikonversi ke rupiah. Persentase BLS memakai penyebut belanja, sedangkan persentase rumah tangga memakai penyebut pemasukan; keduanya ditampilkan apa adanya, tidak disamakan.</p></div>
     <h2>Putusan</h2>
     <div class="card"><p>Anggaran ini <b>tidak memenuhi aturan 50/30/20</b> — dan itu jujur, bukan gagal: kebutuhan ${pct(needsAvg / INCOME)} dari pemasukan adalah realita rumah tangga Jakarta berpenghasilan ganda dengan dua anak sekolah. Yang bisa diperbaiki bukan kebutuhan, melainkan dua kebocoran yang terukur: makanan lebih ${fmt(140000)}/bulan dan hiburan lebih ${fmt(120000)}/bulan dari anggaran. Menutup keduanya saja mengangkat tabungan dari ${pct(AVG_SAVE_RATE)} ke ${pct(AVG_SAVE_RATE + 260000 / INCOME)} — melewati separuh jarak menuju target 20%.</p></div>`);
 }
