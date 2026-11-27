@@ -253,9 +253,9 @@ function trendChart(): string {
   const bars = MONTH_TOTALS.map((t, i) => {
     const bw = 52;
     const over = t > INCOME;
-    return `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${y(t).toFixed(1)}" width="${bw}" height="${(H - padB - y(t)).toFixed(1)}" rx="4" fill="${over ? "#c0392b" : "#2f6f4f"}"><title>${MONTHS[i]} 2026: ${fmt(t)}</title></rect><text x="${x(i).toFixed(1)}" y="${(H - 8).toFixed(1)}" font-size="12" text-anchor="middle" fill="#5a6b60">${MONTH_SHORT[i]}</text><text x="${x(i).toFixed(1)}" y="${(y(t) - 6).toFixed(1)}" font-size="11" text-anchor="middle" fill="#1c2b21">${(t / 1e6).toFixed(2).replace(".", ",")} jt</text>`;
+    return `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${y(t).toFixed(1)}" width="${bw}" height="${(H - padB - y(t)).toFixed(1)}" rx="4" fill="${over ? "#c0392b" : "#2f6f4f"}"><title>${MONTHS[i]} 2026: ${fmt(t)}</title></rect><text x="${x(i).toFixed(1)}" y="${(y(t) + 18).toFixed(1)}" font-size="12" font-weight="700" text-anchor="middle" fill="#ffffff">${(t / 1e6).toFixed(2).replace(".", ",")}</text><text x="${x(i).toFixed(1)}" y="${(H - 8).toFixed(1)}" font-size="12" text-anchor="middle" fill="#5a6b60">${MONTH_SHORT[i]}</text>`;
   }).join("");
-  const line = `<line x1="${padL}" y1="${y(INCOME).toFixed(1)}" x2="${W - 16}" y2="${y(INCOME).toFixed(1)}" stroke="#b7791f" stroke-width="2" stroke-dasharray="6 4"/><text x="${W - 18}" y="${(y(INCOME) - 6).toFixed(1)}" font-size="12" text-anchor="end" fill="#9c6b12">Pemasukan Rp12,0 jt</text>`;
+  const line = `<line x1="${padL}" y1="${y(INCOME).toFixed(1)}" x2="${W - 16}" y2="${y(INCOME).toFixed(1)}" stroke="#b7791f" stroke-width="2" stroke-dasharray="6 4"/>`;
   const grid = [0, 4000000, 8000000, 12000000].map((v) =>
     `<line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${W - 16}" y2="${y(v).toFixed(1)}" stroke="#e3e8e3" stroke-width="1"/><text x="${padL - 8}" y="${(y(v) + 4).toFixed(1)}" font-size="11" text-anchor="end" fill="#5a6b60">${v / 1e6} jt</text>`).join("");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik total belanja per bulan Januari sampai Oktober 2026">${grid}${bars}${line}</svg>`;
@@ -305,7 +305,7 @@ function indexPage(): string {
     return `<div class="card catrow" data-cat="${i}">
       <div class="top"><span class="nm"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c.color};margin-right:6px"></span>${c.name}</span>
       <span class="vals"><b class="cat-act">${fmt(act)}</b> / ${fmt(c.budget)}</span></div>
-      <div class="bar"><i class="cat-bar" style="width:${w.toFixed(1)}%;background:${diff > 0 ? "#c0392b" : c.color}"></i></div>
+      <div class="bar"><i class="cat-bar" style="width:${w.toFixed(1)}%;background:${diff > 0 ? "#c0392b" : "#2f6f4f"}"></i></div>
       <div class="var"><span class="cat-var ${diff > 0 ? "over" : "under"}">${diff > 0 ? "▲ Lebih " + fmt(diff) + " (" + pct(act / c.budget - 1) + ")" : "▼ Hemat " + fmt(-diff) + " (" + pct(1 - act / c.budget) + ")"}</span> · rata-rata 10 bln ${fmt(Math.round(avg))} · di atas anggaran ${overMonths(i)}/10 bulan</div>
     </div>`;
   }).join("")}</div>`;
@@ -314,7 +314,7 @@ function indexPage(): string {
   <div class="card"><ol style="margin-left:18px">
   <li style="margin-bottom:8px"><b>Lebaran, Maret 2026.</b> Makanan naik ${pct(MONTHLY[1][2] / catAvg(1) - 1)} ke ${fmt(MONTHLY[1][2])} dan pakaian naik ${pct(MONTHLY[7][2] / catAvg(7) - 1)} ke ${fmt(MONTHLY[7][2])}. Total bulan itu ${fmt(MONTH_TOTALS[2])} — ${fmt(MONTH_TOTALS[2] - INCOME)} di atas pemasukan; tabungan bulan itu hanya ${pct(saveRate(2))}.</li>
   <li style="margin-bottom:8px"><b>Biaya sekolah, Juli 2026.</b> Pendidikan ${fmt(MONTHLY[3][6])} (${pct(MONTHLY[3][6] / catAvg(3) - 1)} di atas rata-rata) — total Juli ${fmt(MONTH_TOTALS[6])}, bulan kedua tertinggi.</li>
-  <li><b>Food creep, Sep → Okt.</b> Makanan naik ${fmt(MONTHLY[1][9] - MONTHLY[1][8])} dalam sebulan (dari ${fmt(MONTHLY[1][8])} ke ${fmt(MONTHLY[1][9])}). Jika tren ini berlanjut, makanan Oktober tahun depan menembus ${fmt(Math.round(MONTHLY[1][9] * 1.06))}.</li>
+  <li><b>Food creep, Sep → Okt.</b> Makanan naik ${fmt(MONTHLY[1][9] - MONTHLY[1][8])} dalam sebulan (dari ${fmt(MONTHLY[1][8])} ke ${fmt(MONTHLY[1][9])}) — bulan kedua berturut-turut naik sejak Agustus (${fmt(MONTHLY[1][7])} → ${fmt(MONTHLY[1][8])} → ${fmt(MONTHLY[1][9])}).</li>
   </ol></div>`;
 
   const recent = TXNS.filter((t) => t.month === M).slice(-8).reverse();
@@ -355,7 +355,7 @@ function indexPage(): string {
       const act = state.byCat[ci], b = BUDGETS[ci], diff = act - b;
       row.querySelector(".cat-act").textContent = fmtID(act);
       row.querySelector(".cat-bar").style.width = Math.min(100, act / b * 100).toFixed(1) + "%";
-      row.querySelector(".cat-bar").style.background = diff > 0 ? "#c0392b" : "";
+      row.querySelector(".cat-bar").style.background = diff > 0 ? "#c0392b" : "#2f6f4f";
       const v = row.querySelector(".cat-var");
       v.textContent = (diff > 0 ? "▲ Lebih " + fmtID(diff) : "▼ Hemat " + fmtID(-diff)) + " · rata-rata 10 bln " + fmtID(AVGS[ci]) + " · di atas anggaran " + OVERM[ci] + "/10 bulan";
       v.className = "cat-var " + (diff > 0 ? "over" : "under");
